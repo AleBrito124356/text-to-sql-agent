@@ -1,0 +1,55 @@
+# Business annotations for the demo e-commerce database.
+#
+# This file is the single biggest accuracy lever you have. Every note here is
+# injected into the model's prompt and treated as ground truth. When the agent
+# knows that "revenue" excludes cancelled and refunded orders, it stops writing
+# plausible-but-wrong queries.
+#
+# Format:
+#   tables:
+#     <table_name>:
+#       description: "what one row means"
+#       columns:
+#         <column_name>: "what the values mean / how to use it"
+#
+# Point the agent at this file with:  --notes data/schema_notes.yaml
+
+tables:
+  customers:
+    description: One row per registered customer.
+    columns:
+      segment: "consumer | business | vip. VIP are the highest-value accounts."
+      country: "Customer billing country. Most customers are in Panama."
+      signup_date: "ISO date (YYYY-MM-DD) the account was created."
+
+  products:
+    description: The product catalog. One row per sellable item.
+    columns:
+      price: "List price charged to the customer, in USD."
+      cost: "Unit cost to the business. Margin = price - cost."
+      in_stock: "Units currently available. 0 means out of stock."
+      category: "One of Electronics, Home & Kitchen, Books, Clothing, Sports, Toys."
+
+  orders:
+    description: One row per placed order. Line-level detail is in order_items.
+    columns:
+      status: >-
+        Order lifecycle: pending | paid | shipped | delivered | cancelled | refunded.
+        REVENUE counts only paid, shipped, and delivered orders. Cancelled and
+        refunded orders must be EXCLUDED from revenue and sales totals.
+      channel: "Where the order was placed: web | mobile | store."
+      total_amount: "Sum of this order's line_total values, in USD."
+      order_date: "ISO date (YYYY-MM-DD) the order was placed."
+
+  order_items:
+    description: One row per product line within an order.
+    columns:
+      quantity: "Units of the product in this line."
+      unit_price: "Price per unit at time of sale (matches products.price)."
+      line_total: "quantity * unit_price, in USD."
+
+  reviews:
+    description: One row per product review left by a customer who purchased it.
+    columns:
+      rating: "Integer 1 to 5. 5 is best. Average above 4.0 is considered good."
+      review_date: "ISO date (YYYY-MM-DD) the review was written."
